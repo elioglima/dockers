@@ -610,6 +610,26 @@ sudo launchctl bootout system /Library/LaunchDaemons/com.docker.vmnetd.plist
 sudo launchctl bootout system /Library/LaunchDaemons/com.docker.socket.plist
 ```
 
+#### Erro do Homebrew: "It seems there is already a Binary at '/usr/local/bin/hub-tool'"
+Este erro pode aparecer quando o Docker Desktop foi instalado via Homebrew. É um conflito com o binário `hub-tool` (geralmente do GitHub CLI). O script agora lida com isso automaticamente, mas se o erro persistir:
+
+```bash
+# Verificar se hub-tool existe
+ls -la /usr/local/bin/hub-tool
+ls -la /opt/homebrew/bin/hub-tool
+
+# Se for do GitHub CLI, não remova. O erro é apenas informativo.
+# O Docker Desktop será removido mesmo com esse aviso.
+
+# Se quiser forçar remoção via Homebrew (cuidado!)
+brew uninstall --cask docker --ignore-dependencies
+
+# Ou remover manualmente o hub-tool se não for necessário
+# (não recomendado se você usa GitHub CLI)
+```
+
+**Nota:** Este erro não impede a remoção do Docker Desktop. O script continua e remove todos os componentes necessários.
+
 ### 🔧 Problemas Gerais
 
 #### Docker não responde
