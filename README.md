@@ -29,26 +29,16 @@ Este repositório contém scripts utilitários para gerenciar o Docker Desktop n
 
 ```
 scripts-docker-remove/
-├── README.md                          # Documentação completa do projeto
-├── .gitignore                         # Arquivos ignorados pelo Git
+├── README.md                    # Documentação completa do projeto
+├── .gitignore                   # Arquivos ignorados pelo Git
 └── scripts/
-    ├── mac-install-docker-desktop.sh  # Script de instalação do Docker Desktop
-    └── mac-remove-docker-desktop.sh   # Script de remoção do Docker Desktop
+    └── remove-and-install.sh    # Script único para remover e/ou instalar Docker Desktop
 ```
 
-### `scripts/mac-install-docker-desktop.sh`
-Script de instalação automatizada do Docker Desktop no macOS via Homebrew (método mais atualizado e recomendado):
+### `scripts/remove-and-install.sh`
+Script único que combina remoção e instalação do Docker Desktop no macOS via Homebrew.
 
-- ✅ Verifica se Docker já está instalado antes de prosseguir
-- ✅ Instala Homebrew automaticamente se não estiver presente
-- ✅ Instala Docker Desktop via Homebrew Cask (versão mais recente)
-- ✅ Inicia o Docker Desktop automaticamente após instalação
-- ✅ Verifica se a instalação foi bem-sucedida
-- ✅ Testa o funcionamento com container de exemplo
-
-### `scripts/mac-remove-docker-desktop.sh`
-Script de remoção completa do Docker Desktop e todos os seus resíduos no macOS:
-
+**Funcionalidades de Remoção:**
 - 🔄 Encerra processos relacionados ao Docker de forma limpa
 - 🗑️ Remove o aplicativo Docker Desktop (`/Applications/Docker.app`)
 - 🧹 Limpa arquivos e pastas do usuário relacionados ao Docker
@@ -57,42 +47,53 @@ Script de remoção completa do Docker Desktop e todos os seus resíduos no macO
 - 💾 Cria backup automático de preferências (arquivos `.plist`)
 - ⚠️ **Atenção**: Remove permanentemente todas as imagens, containers, volumes e networks
 
+**Funcionalidades de Instalação:**
+- ✅ Verifica se Docker já está instalado antes de prosseguir
+- ✅ Instala Homebrew automaticamente se não estiver presente
+- ✅ Instala Docker Desktop via Homebrew Cask (versão mais recente)
+- ✅ Inicia o Docker Desktop automaticamente após instalação
+- ✅ Verifica se a instalação foi bem-sucedida
+- ✅ Testa o funcionamento com container de exemplo
+
 ## 🚀 Requisitos
 
-- macOS (Darwin)
-- Permissões de administrador (será solicitada durante a execução)
+- macOS (Darwin) - Compatível com Intel e Apple Silicon (M1/M2/M3)
+- Permissões de administrador (será solicitada durante a execução quando necessário)
 - Bash
+
+**⚠️ Importante:** Não execute o script com `sudo`. O script solicitará senha de administrador apenas quando necessário. O Homebrew não funciona quando executado como root.
+
+**🍎 Apple Silicon (M1/M2/M3):** O script detecta automaticamente se você está usando um Mac com Apple Silicon e instala a versão ARM64 otimizada do Docker Desktop. O Homebrew será instalado em `/opt/homebrew` (padrão para Apple Silicon).
 
 ## 📦 Instalação
 
 1. Clone ou baixe este repositório
-2. Torne os scripts executáveis:
+2. Torne o script executável:
 
 ```bash
-chmod +x scripts/mac-install-docker-desktop.sh
-chmod +x scripts/mac-remove-docker-desktop.sh
+chmod +x scripts/remove-and-install.sh
 ```
 
 ## 💻 Uso
 
-### Instalar Docker Desktop
+### Remover e Instalar (Padrão)
 
-Execute o script de instalação:
+Por padrão, o script remove o Docker Desktop e depois instala uma versão limpa:
 
 ```bash
-./scripts/mac-install-docker-desktop.sh
+./scripts/remove-and-install.sh
 ```
 
 Ou navegue até a pasta scripts:
 
 ```bash
 cd scripts
-./mac-install-docker-desktop.sh
+./remove-and-install.sh
 ```
 
 **O que acontece:**
-1. ✅ Verifica se Docker já está instalado (pergunta se deseja reinstalar)
-2. 🔧 Instala Homebrew automaticamente se não estiver presente
+1. 🔄 Remove completamente o Docker Desktop existente
+2. 🧹 Limpa todos os resíduos e arquivos
 3. 📦 Instala Docker Desktop via Homebrew Cask (versão mais recente)
 4. 🚀 Abre o Docker Desktop automaticamente
 5. ⏳ Aguarda inicialização (pode levar alguns minutos na primeira vez)
@@ -101,24 +102,19 @@ cd scripts
 
 **Tempo estimado:** 5-10 minutos (dependendo da conexão de internet)
 
-### Remover Docker Desktop
+### Apenas Remover
 
-Execute o script de remoção:
-
-```bash
-./scripts/mac-remove-docker-desktop.sh
-```
-
-Ou navegue até a pasta scripts:
+Para remover o Docker Desktop sem instalar:
 
 ```bash
-cd scripts
-./mac-remove-docker-desktop.sh
+./scripts/remove-and-install.sh --remove-only
+# ou forma curta:
+./scripts/remove-and-install.sh -r
 ```
 
 **O que acontece:**
 1. ✅ Verifica se está rodando no macOS
-2. 🛑 Fecha todos os processos do Docker de forma limpa
+2. 🛑 Fecha todos os processos do Docker
 3. 🗑️ Remove o aplicativo Docker Desktop
 4. 🧹 Remove arquivos e pastas do usuário
 5. 🔒 Remove componentes do sistema (solicita senha de admin)
@@ -129,9 +125,39 @@ cd scripts
 
 **Tempo estimado:** 1-2 minutos
 
+### Apenas Instalar
+
+Para instalar o Docker Desktop sem remover (se já não estiver instalado):
+
+```bash
+./scripts/remove-and-install.sh --install-only
+# ou forma curta:
+./scripts/remove-and-install.sh -i
+```
+
+**O que acontece:**
+1. ✅ Verifica se Docker já está instalado (pergunta se deseja reinstalar)
+2. 🔧 Instala Homebrew automaticamente se não estiver presente
+3. 📦 Instala Docker Desktop via Homebrew Cask (versão mais recente)
+4. 🚀 Abre o Docker Desktop automaticamente
+5. ⏳ Aguarda inicialização
+6. ✅ Verifica se está funcionando corretamente
+
+**Tempo estimado:** 5-10 minutos
+
+### Ajuda
+
+Para ver todas as opções disponíveis:
+
+```bash
+./scripts/remove-and-install.sh --help
+# ou forma curta:
+./scripts/remove-and-install.sh -h
+```
+
 ## 📁 O que é instalado
 
-O script `scripts/mac-install-docker-desktop.sh` instala:
+O script `scripts/remove-and-install.sh` instala:
 - Docker Desktop completo via Homebrew Cask
 - Todos os componentes necessários (Docker Engine, Docker CLI, Docker Compose)
 - Aplicativo em `/Applications/Docker.app`
@@ -177,6 +203,8 @@ O script cria automaticamente um backup das preferências (arquivos `.plist`) em
 | **Reinstalação** | Se Docker já estiver instalado, o script perguntará antes de reinstalar. |
 | **Espaço em disco** | Docker Desktop requer aproximadamente 2-3 GB de espaço livre. |
 | **Requisitos do sistema** | Requer macOS 10.15 (Catalina) ou superior. |
+| **Apple Silicon** | Totalmente compatível com Mac M1, M2 e M3. Instala automaticamente a versão ARM64 otimizada. |
+| **Intel** | Compatível com Macs Intel. Instala a versão x86_64. |
 
 ### 🗑️ Remoção
 
@@ -554,6 +582,14 @@ brew uninstall --cask docker
 brew install --cask docker
 ```
 
+#### Homebrew desinstala antes de instalar
+Quando o Docker Desktop já está instalado via Homebrew e você executa o script novamente, o Homebrew primeiro desinstala a versão atual e depois instala a nova. Isso é comportamento normal e esperado do Homebrew. Você verá mensagens como:
+- `==> Unlinking Binary`
+- `==> Removing App '/Applications/Docker.app'`
+- `==> Installing Cask docker-desktop`
+
+Isso é normal e faz parte do processo de atualização/reinstalação.
+
 #### Timeout na verificação
 O Docker pode demorar para inicializar na primeira vez. Verifique manualmente:
 ```bash
@@ -589,16 +625,26 @@ killall com.docker.hyperkit
 sudo reboot
 ```
 
-#### Arquivos não removidos
+#### Arquivos não removidos - "Operation not permitted"
+Alguns arquivos em `~/Library/Containers/` podem estar protegidos pelo sistema macOS e não podem ser removidos imediatamente. O script agora tenta com `sudo` automaticamente, mas se ainda falhar:
+
 ```bash
-# Verificar manualmente
+# Verificar manualmente quais arquivos restaram
 ls -la ~/Library/Containers/ | grep docker
 ls -la ~/Library/Application\ Support/ | grep -i docker
 
-# Remover manualmente (cuidado!)
-rm -rf ~/Library/Containers/com.docker.docker
-rm -rf ~/Library/Application\ Support/Docker
+# Tentar remover com sudo (pode pedir senha)
+sudo rm -rf ~/Library/Containers/com.docker.docker
+sudo rm -rf ~/Library/Application\ Support/Docker
+
+# Se ainda falhar, reiniciar o Mac e tentar novamente
+sudo reboot
+
+# Após reiniciar, tentar novamente
+sudo rm -rf ~/Library/Containers/com.docker.docker
 ```
+
+**Nota:** Arquivos protegidos pelo sistema macOS geralmente podem ser removidos após reiniciar o Mac, pois o sistema libera as proteções quando o Docker não está mais em execução.
 
 #### LaunchDaemons ainda carregados
 ```bash
@@ -611,7 +657,9 @@ sudo launchctl bootout system /Library/LaunchDaemons/com.docker.socket.plist
 ```
 
 #### Erro do Homebrew: "It seems there is already a Binary at '/usr/local/bin/hub-tool'"
-Este erro pode aparecer quando o Docker Desktop foi instalado via Homebrew. É um conflito com o binário `hub-tool` (geralmente do GitHub CLI). O script agora lida com isso automaticamente, mas se o erro persistir:
+Este erro aparece frequentemente durante instalação/remoção do Docker Desktop via Homebrew. É um conflito com o binário `hub-tool` (geralmente do GitHub CLI). **Este erro é inofensivo** e não afeta a instalação ou remoção do Docker Desktop. O script agora detecta e informa sobre isso automaticamente.
+
+Se quiser resolver manualmente:
 
 ```bash
 # Verificar se hub-tool existe
